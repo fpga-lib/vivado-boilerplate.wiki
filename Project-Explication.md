@@ -95,3 +95,6 @@ scons -s <target> dump=env
 scons -s <target> dump=DEVICE
 ```
 
+### Скрипт сборочного варианта
+
+
