@@ -200,9 +200,49 @@ env['SRC_PATH'] = dirs.SRC
 
 ### Цели сборки
 
-```python
+Это самая объёмная и самая сложная часть скрипта. Сложность заключается в том, что нужно хорошо понимать, какие цели нужны, от чего они зависят, и правильно описать все прямые (через билдеры) и явные (через `Depends()`) зависимости. Логически можно выделить так же несколько фрагментов. 
 
+#### Прямые зависимости
+
+```python
+    1. #-------------------------------------------------------------------------------
+    2. #
+    3. #    Targets
+    4. #
+    5. 
+    6. #   scripts
+    7. IP_Create_Scripts  = envx.IpCreateScripts(ip)
+    8. IP_Syn_Scripts     = envx.IpSynScripts(ip)
+    9. IP_Cores           = envx.CreateIps(IP_Create_Scripts)
+    10. IP_OOC_Syn         = envx.SynIps(IP_Syn_Scripts, IP_Cores)
+    11.                    
+    12. IP_SimLib_Scripts  = envx.IpSimLibScripts(IP_Cores)
+    13. IP_SimLib          = envx.CompileSimLib(IP_SimLib_Scripts)
+    14.                    
+    15. #   generated sources
+    16. CfgParamsHeader    = envx.CreateCfgParamsHeader(os.path.join(envx['BUILD_SRC_PATH'], 'cfg_params.svh'), hdl_param_deps)
+    17. CfgParamsTcl       = envx.CreateCfgParamsTcl(os.path.join(envx['BUILD_SRC_PATH'], 'cfg_params.tcl'), 'params.yml')
+    18.                    
+    19. #   main targets
+    20. WLib               = envx.CompileWorkLib(src_syn + src_sim)
+    21. VivadoProject      = envx.CreateVivadoProject(xpr_deps , IP_Cores)
+    22. 
+    23. #   launch tools
+    24. LaunchQuestaGui    = envx.LaunchQuestaGui()
+    25. LaunchQuestaRun    = envx.LaunchQuestaRun()
+    26. 
+    27. SynthVivadoProject = envx.LaunchSynthVivadoProject(VivadoProject, syn_deps)
+    28. ImplVivadoProject  = envx.LaunchImplVivadoProject(SynthVivadoProject)
+    29. OpenVivadoProject  = envx.LaunchOpenVivadoProject(VivadoProject)
 ```
+
+Технически тут всё просто: цель — это результат работы вызова билдера, точнее, псевдобилдера (в этом скрипте вызываются только они, причина описана в подразделе [Псевдобилдеры](https://github.com/fpga-lib/site_scons/wiki/%D0%A1%D1%86%D0%B5%D0%BD%D0%B0%D1%80%D0%B8%D0%B8-%D1%81%D0%B1%D0%BE%D1%80%D0%BA%D0%B8#%D0%9F%D1%81%D0%B5%D0%B2%D0%B4%D0%BE%D0%B1%D0%B8%D0%BB%D0%B4%D0%B5%D1%80%D1%8B)).
+
+Первые две цели (строки 7 и 8) — генерирование `Tcl` скриптов для создания и синтеза IP ядер. Следующие две (строки 9 и 10) — цели создания и синтеза самих IP ядер. Смысл разделить процесс создания скрипта от процесса его выполнения в том, чтобы облегчить отладку настроек IP ядер: можно оперативно менять параметры проекта, быстро пересоздавать скрипты и инспектировать их содержимое на предмет правильности параметров, передаваемых через скрипт инструменту синтеза.
+
+Строки 12 и 13 описывают цели для создания библиотеки симуляционных моделей IP ядер.
+
+Следующий фрагмент касается генерируемых файлов HDL и `Tcl`. HDL — это как правило заголовочные файлы, которые включаются в исходные, а `Tcl` — для передачи параметров в `Tcl` скрипты. В качестве зависимостей для них указываются конфигурационные файлы с параметрами. В данном примере генерируется по одному файлу каждого типа. Тут никаких ограничений нет: таких файлов может быть произвольное количество, их местоположение и имена могут также быть любыми. В данном случае будут сгенерированы два файла: `cfg_params.svh` и `cfg_params.tcl`, оба в директории, заданной переменной сборочного окружения `BUILD_SRC_PATH`.
 
 ### Справка
 
