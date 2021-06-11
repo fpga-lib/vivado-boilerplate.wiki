@@ -53,10 +53,10 @@
     36. variant = ARGUMENTS.get('variant', 'ac701')
     37. 
     38. print_info('*'*80)
-    39. print_info(' '*27 + 'build variant: ' + variant)
+    39. print_info(' '*27 + 'build variant: ' + variant.split('/')[-1])
     40. print_info('*'*80 + '\n')
     41. 
-    42. variant_path = os.path.join('src', 'cfg', variant, variant + '.scons')
+    42. variant_path = os.path.join('src', 'cfg', variant, variant.split('/')[-1] + '.scons')
     43. if not os.path.exists(variant_path):
     44.     print_error('\nError: unsupported variant: ' + variant)
     45.     print(help_info)
