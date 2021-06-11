@@ -15,15 +15,15 @@
 Сборка проекта начинается с чтения файла `SConstruct`:
 
 ```python
-    1. import os
-    2. import sys
+    1.  import os
+    2.  import sys
     3. 
-    4. sys.dont_write_bytecode = True
+    4.  sys.dont_write_bytecode = True
     5. 
-    6. #-------------------------------------------------------------------------------
-    7. #
-    8. #    Help info
-    9. #
+    6.  #-------------------------------------------------------------------------------
+    7.  #
+    8.  #    Help info
+    9.  #
     10. help_info ="""
     11. ********************************************************************************     
     12.     Available variants:
@@ -127,15 +127,15 @@ env['SRC_PATH'] = dirs.SRC
 Описание зависимостей состоит из подготовки списков исходных файлов и формирования списков зависимостей для сборки различных целей.
 
 ```python
-    1. #-------------------------------------------------------------------------------
-    2. #
-    3. #    Sources
-    4. #
-    5. src_syn        = read_sources('src_syn.yml')
-    6. src_sim        = read_sources('src_sim.yml')
-    7. ip             = read_sources('ip.yml')
-    8. xdc            = read_sources('xdc.yml')
-    9. xpr_hook       = read_sources('xpr_hook.yml')
+    1.  #-------------------------------------------------------------------------------
+    2.  #
+    3.  #    Sources
+    4.  #
+    5.  src_syn        = read_sources('src_syn.yml')
+    6.  src_sim        = read_sources('src_sim.yml')
+    7.  ip             = read_sources('ip.yml')
+    8.  xdc            = read_sources('xdc.yml')
+    9.  xpr_hook       = read_sources('xpr_hook.yml')
     10. 
     11. syn_deps       = src_syn + xdc
     12. hdl_param_deps = 'main.yml clk.yml'
@@ -153,10 +153,10 @@ env['SRC_PATH'] = dirs.SRC
     2. #
     3. #    Environment
     4. #
-    5. Import('envx')
+    5.  Import('envx')
     6. 
-    7. envx.Tool('vivado')
-    8. envx.Tool('questa')
+    7.  envx.Tool('vivado')
+    8.  envx.Tool('questa')
     9. 
     10. envx['VIVADO_PROJECT_NAME'] = cfg.PROJECT_NAME
     11. envx['TOP_NAME']            = cfg.TOP_NAME
@@ -205,15 +205,15 @@ env['SRC_PATH'] = dirs.SRC
 #### Прямые зависимости
 
 ```python
-    1. #-------------------------------------------------------------------------------
-    2. #
-    3. #    Targets
-    4. #
+    1.  #-------------------------------------------------------------------------------
+    2.  #
+    3.  #    Targets
+    4.  #
     5. 
-    6. #   scripts
-    7. IP_Create_Scripts  = envx.IpCreateScripts(ip)
-    8. IP_Syn_Scripts     = envx.IpSynScripts(ip)
-    9. IP_Cores           = envx.CreateIps(IP_Create_Scripts)
+    6.  #   scripts
+    7.  IP_Create_Scripts  = envx.IpCreateScripts(ip)
+    8.  IP_Syn_Scripts     = envx.IpSynScripts(ip)
+    9.  IP_Cores           = envx.CreateIps(IP_Create_Scripts)
     10. IP_OOC_Syn         = envx.SynIps(IP_Syn_Scripts, IP_Cores)
     11.                    
     12. IP_SimLib_Scripts  = envx.IpSimLibScripts(IP_Cores)
@@ -250,14 +250,14 @@ env['SRC_PATH'] = dirs.SRC
 
 ```python
     1. #   explicit dependencies and directives
-    2. Depends(WLib,               [IP_SimLib, CfgParamsHeader])
-    3. Depends(LaunchQuestaRun,    WLib)
-    4. Depends(VivadoProject,      [CfgParamsTcl])
-    5. Depends(SynthVivadoProject, [CfgParamsHeader])
-    6. Depends(OpenVivadoProject,  [IP_OOC_Syn, CfgParamsHeader])
+    2.  Depends(WLib,               [IP_SimLib, CfgParamsHeader])
+    3.  Depends(LaunchQuestaRun,    WLib)
+    4.  Depends(VivadoProject,      [CfgParamsTcl])
+    5.  Depends(SynthVivadoProject, [CfgParamsHeader])
+    6.  Depends(OpenVivadoProject,  [IP_OOC_Syn, CfgParamsHeader])
     7. 
-    8. if not 'prj' in COMMAND_LINE_TARGETS: 
-    9.     Requires(VivadoProject, IP_OOC_Syn) 
+    8.  if not 'prj' in COMMAND_LINE_TARGETS: 
+    9.      Requires(VivadoProject, IP_OOC_Syn) 
     10. 
     11. envx.AlwaysBuild(WLib)
     12. envx.AlwaysBuild(LaunchQuestaGui)
@@ -280,8 +280,68 @@ env['SRC_PATH'] = dirs.SRC
 
 Цели можно объединять в списки (строка 15), это удобно, когда надо запустить на сборку несколько разных целей одновременно.
 
-### Справка
+#### Псевдонимы целей
+
+В скрипте сборочных сценариев имена целей как правило являются длинными и подробными для устранения конфликтов имён и самодокументированности кода. Это оказывается неудобным при указании наименования цели при запуске `SCons`. Для решения этой проблемы предназначены псевдонимы целей:
 
 ```python
+    1. #-------------------------------------------------------------------------------
+    2. #
+    3. #    Target Aliases
+    4. #
+    5.  envx.Alias('ipcs',       IP_Create_Scripts)
+    6.  envx.Alias('ipss',       IP_Syn_Scripts)
+    7.  envx.Alias('ip_cores',   IP_Cores)
+    8.  envx.Alias('ip_ooc',     IP_OOC_Syn)
+    9.                          
+    10. envx.Alias('ip_sls',     IP_SimLib_Scripts)
+    11. envx.Alias('simlib',     IP_SimLib)
+    12. envx.Alias('cparam',     CfgParamsHeader)
+    13. envx.Alias('cparam-tcl', [CfgParamsTcl])
+    14. envx.Alias('wlib',       WLib)
+    15. envx.Alias('qs_gui',     LaunchQuestaGui)
+    16. envx.Alias('qs_run',     LaunchQuestaRun)
+    17. 
+    18. envx.Alias('prj',        VivadoProject)
+    19. envx.Alias('prjsyn',     SynthVivadoProject)
+    20. envx.Alias('prjimpl',    ImplVivadoProject)
+    21. envx.Alias('prjopen',    OpenVivadoProject)
+    22. 
+    23. envx.Alias('all',        all)
+```
+Теперь достаточно указать короткое имя в командной строке вызова `SCons`, и требуемая цель будет запущена на сборку.
 
+### Справка
+
+При обилии разнообразных целей становится затруднительным помнить, какие из них доступны и какие у них псевдонимы. Для облегчения этой задачи скрипт содержит справочное сообщение, которое можно вызвать, указав в командной строке запуска `SCons` ключ `-h`. 
+
+```python
+    1. #-------------------------------------------------------------------------------
+    2. #
+    3. #    Info
+    4. #
+    5. Help("""
+    6.     Variant '%s' available targets:
+    7.     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    8.          ipcs       : IP Create Scripts
+    9.          ipss       : IP Synthesize Scripts
+    10.         ip_cores   : Create IPs
+    11.         ip_ooc     : Create IP design checkpoints by sythisizing of 'xci's
+    12. 
+    13.         ip_sls     : IP SimLib Scripts
+    14.         simlib     : IP SimLib (default)
+    15.         cparam     : generate parameter headers
+    16.         cparam-tcl : generate parameters list Tcl scripts
+    17.         wlib       : compile work library (default)
+    18.         qs_gui     : launch Questa GUI in destination dir with tool script loaded
+    19.         qs_run     : launch simulation run in non-GUI mode
+    20. 
+    21.         prj        : create Vivado Project
+    22.         prjsyn     : synthesize Vivado Project
+    23.         prjimpl    : implement Vivado Project
+    24.         prjopen    : open Vivado Project in GUI mode
+    25. 
+    26.         all        : build wlib and prjimpl targets
+    27. ********************************************************************************     
+    28. """ % os.getcwd().split(os.sep)[-1])
 ```
