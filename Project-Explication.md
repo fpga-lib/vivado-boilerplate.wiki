@@ -118,8 +118,22 @@ env['SRC_PATH'] = dirs.SRC
 
 ### Зависимости
 
-```python
+Описание зависимостей состоит из подготовки списков исходных файлов и формирования списков зависимостей для сборки различных целей.
 
+```python
+    1. #-------------------------------------------------------------------------------
+    2. #
+    3. #    Sources
+    4. #
+    5. src_syn        = read_sources('src_syn.yml')
+    6. src_sim        = read_sources('src_sim.yml')
+    7. ip             = read_sources('ip.yml')
+    8. xdc            = read_sources('xdc.yml')
+    9. xpr_hook       = read_sources('xpr_hook.yml')
+    10. 
+    11. syn_deps       = src_syn + xdc
+    12. hdl_param_deps = 'main.yml clk.yml'
+    13. xpr_deps       = 'src_syn.yml xdc.yml'.split() + xpr_hook
 ```
 
 ### Сборочное окружение
