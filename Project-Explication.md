@@ -313,16 +313,16 @@ env['SRC_PATH'] = dirs.SRC
 
 ### Справка
 
-При обилии разнообразных целей становится затруднительным помнить, какие из них доступны и какие у них псевдонимы. Для облегчения этой задачи скрипт содержит справочное сообщение, которое можно вызвать, указав в командной строке запуска `SCons` ключ `-h`. 
+При обилии разнообразных целей становится затруднительным помнить, какие из них доступны и какие у них псевдонимы. Для облегчения этой задачи скрипт содержит справочное сообщение, которое можно вызвать, указав в командной строке запуска `SCons` ключ `-h`. Код сообщения приведён ниже.
 
 ```python
-    1. #-------------------------------------------------------------------------------
-    2. #
-    3. #    Info
-    4. #
-    5. Help("""
-    6.     Variant '%s' available targets:
-    7.     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    1.  #-------------------------------------------------------------------------------
+    2.  #
+    3.  #    Info
+    4.  #
+    5.  Help("""
+    6.      Variant '%s' available targets:
+    7.      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     8.          ipcs       : IP Create Scripts
     9.          ipss       : IP Synthesize Scripts
     10.         ip_cores   : Create IPs
@@ -344,4 +344,41 @@ env['SRC_PATH'] = dirs.SRC
     26.         all        : build wlib and prjimpl targets
     27. ********************************************************************************     
     28. """ % os.getcwd().split(os.sep)[-1])
+```
+ Вид справочного сообщения в консоли:
+
+********************************************************************************     
+    Available variants:
+    ~~~~~~~~~~~~~~~~~~~
+        ac701 (default)
+        7a35t
+        7a50t
+     
+    Usage:
+    ~~~~~  
+    scons [variant=<name>] [targets]
+
+    Variant '7a50t' available targets:
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        ipcs       : IP Create Scripts
+        ipss       : IP Synthesize Scripts
+        ip_cores   : Create IPs
+        ip_ooc     : Create IP design checkpoints by sythisizing of 'xci's
+
+        ip_sls     : IP SimLib Scripts
+        simlib     : IP SimLib (default)
+        cparam     : generate parameter headers
+        cparam-tcl : generate parameters list Tcl scripts
+        wlib       : compile work library (default)
+        qs_gui     : launch Questa GUI in destination dir with tool script loaded
+        qs_run     : launch simulation run in non-GUI mode
+
+        prj        : create Vivado Project
+        prjsyn     : synthesize Vivado Project
+        prjimpl    : implement Vivado Project
+        prjopen    : open Vivado Project in GUI mode
+
+        all        : build wlib and prjimpl targets
+********************************************************************************     
+```
 ```
